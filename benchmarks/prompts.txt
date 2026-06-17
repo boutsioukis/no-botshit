@@ -1,0 +1,8 @@
+Why is my React component re-rendering on every state change?
+Should we break our Node monolith into microservices at 10k users?
+Explain database connection pooling.
+What causes an N+1 query and how do I fix it?
+Explain git rebase vs merge.
+How do I debug a memory leak in a Node.js process?
+What's the difference between a process and a thread?
+When should I use a message queue instead of a direct API call?

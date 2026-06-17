@@ -29,16 +29,16 @@ Claude smart. Claude also pad answer with 3 paragraphs before saying actual thin
 
 **no-botshit** fix both problems at once.
 
-Inside: council deliberation. Three silent stages — independent drafts, peer critique, synthesis. Like [Karpathy's LLM Council](https://github.com/karpathy/llm-council) but inside one model, inside one thinking block, invisible.
+Inside: council deliberation. Three stages — independent drafts, self-critique, synthesis. A single-model take on [Karpathy's LLM Council](https://github.com/karpathy/llm-council), run in the model's reasoning and kept out of the answer.
 
 Outside: caveman. Drop articles. Drop filler. Drop pleasantries. Keep substance.
 
 ```
 ┌─────────────────────────────────────────────┐
-│  REASONING QUALITY     ████████████ ↑ better│
-│  OUTPUT TOKENS         ████████     ↓ 65%   │
-│  FLUFF                 ░░░░░░░░░░░░ 0%      │
-│  BOT-SHIT              ░░░░░░░░░░░░ 0%      │
+│  REASONING       deeper  (3-stage council)   │
+│  OUTPUT          terser  (caveman style)     │
+│  FLUFF           none                        │
+│  BOT-SHIT        none                        │
 └─────────────────────────────────────────────┘
 ```
 
@@ -58,7 +58,7 @@ Claude anchors on the first answer it generates. Ask it why your recursive funct
 
 > "Sure! That's a great question. The issue you're experiencing is most likely related to how your base case is structured. When working with recursive functions, it's important to ensure that..."
 
-37 tokens before anything useful. You paid for all of them.
+~40 tokens before anything useful. You paid for all of them.
 
 no-botshit kills both.
 
@@ -68,19 +68,19 @@ no-botshit kills both.
 
 One skill. Two stages.
 
-### Stage 1 — Council (silent, inside `<thinking>`)
+### Stage 1 — Council (in the model's reasoning)
 
 Before outputting anything, three rounds of internal deliberation:
 
-**Perspectives** — Claude generates 2-3 independent draft answers. No cross-contamination. Each stands alone as if written by a different reviewer.
+**Drafts** — Claude generates 2-3 independent candidate answers. No cross-contamination. Each stands alone.
 
-**Peer review** — Each draft critiqued as an outside critic: what is correct, what is wrong, what is missing? Drafts ranked best to worst with reasons.
+**Self-critique** — Each draft judged as an outside critic: what is correct, what is wrong, what is missing? Drafts ranked best to worst with reasons.
 
-**Synthesis** — Chairman takes strongest elements from top-ranked drafts, discards weak parts, produces one final answer.
+**Synthesis** — Strongest parts of the top-ranked drafts combined into one final answer, weak parts dropped.
 
-You never see this. It lives in the thinking block. Output is the synthesis only.
+This stays in the model's reasoning, not the answer. In Claude Code it runs in hidden extended thinking (the `ultrathink` cue + `effort: high` in the skill). On claude.ai it lands in the collapsible **Thinking** section — visible if you expand it, but your answer below stays terse.
 
-This is the [3-stage council process](https://github.com/karpathy/llm-council/blob/main/backend/council.py) Karpathy built — multiple independent perspectives → anonymous peer review → synthesis — adapted for a single model using extended thinking.
+It's a single-model adaptation of the [3-stage council process](https://github.com/karpathy/llm-council/blob/main/backend/council.py) Karpathy built (multiple drafts → critique → synthesis). His version orchestrates several different models; this one runs all three stages inside one model — no extra API calls.
 
 ### Stage 2 — Caveman (visible output)
 
@@ -102,7 +102,7 @@ The council synthesis comes out terse. No preamble. No recap. Just the answer.
 
 > "The reason your recursive function isn't terminating is likely because your base case condition might be incorrect. When you pass 0 as input, the function should return immediately, but it's possible that your condition isn't catching this properly. I'd recommend reviewing your base case and making sure it handles the edge cases properly. You might also want to add some input validation to be safe."
 
-*Vague. 68 tokens. Doesn't name the actual bug.*
+*Vague. ~68 tokens. Doesn't name the actual bug.*
 
 </td>
 <td width="50%">
@@ -111,7 +111,7 @@ The council synthesis comes out terse. No preamble. No recap. Just the answer.
 
 > "Base case uses `n > 0` — misses `n == 0`. Change to `n <= 0`. Fix:"
 
-*Specific. 16 tokens. Names the exact bug.*
+*Specific. ~16 tokens. Names the exact bug.*
 
 </td>
 </tr>
@@ -122,7 +122,7 @@ The council synthesis comes out terse. No preamble. No recap. Just the answer.
 
 > "Sure! I'd be happy to help you with your architecture question. The choice between microservices and a monolith really depends on your specific use case, team size, and scalability requirements. Both have their pros and cons, and there's no one-size-fits-all answer here..."
 
-*Classic it-depends dodge. 52 tokens of nothing.*
+*Classic it-depends dodge. ~52 tokens of nothing.*
 
 </td>
 <td>
@@ -142,7 +142,7 @@ The council synthesis comes out terse. No preamble. No recap. Just the answer.
 
 > "That's a great observation! The N+1 query problem occurs when your application makes one query to fetch a list of records and then makes N additional queries to fetch related data for each record. This can significantly impact performance as your dataset grows..."
 
-*Explains what you already know. 56 tokens.*
+*Explains what you already know. ~56 tokens.*
 
 </td>
 <td>
@@ -151,13 +151,13 @@ The council synthesis comes out terse. No preamble. No recap. Just the answer.
 
 > "N+1 in `posts` → `user` join. Each post fires separate `SELECT users WHERE id=?`. Use eager loading: `Post.includes(:user)` or raw `JOIN`. Single query."
 
-*Identifies location. Shows fix. 28 tokens.*
+*Identifies location. Shows fix. ~28 tokens.*
 
 </td>
 </tr>
 </table>
 
-**Same fix. Better reasoning. ~65% fewer output tokens.**
+**Same fix. Deeper reasoning. None of the preamble.**
 
 ---
 
@@ -180,31 +180,31 @@ curl -fsSL https://raw.githubusercontent.com/boutsioukis/no-botshit/main/skills/
 
 Restart Claude Code. Skill loads automatically. No `/no-botshit` needed — it's always on.
 
-### claude.ai (Personalize)
+### claude.ai (Customize → Skills)
 
-Open [claude.ai/new](https://claude.ai/new) → **Personalize** → paste this:
+1. Open [claude.ai/customize/skills](https://claude.ai/customize/skills) (or **Customize → Skills** from the menu) and add a new skill with the text below.
+2. **Turn on Extended Thinking** in the model picker. Without it the council has nowhere private to run — keep it on so deliberation stays in the collapsible Thinking section and your answer stays terse.
 
 ```
-## Council Thinking (internal, silent — never show)
+ultrathink
 
-Before every response, run 3 stages:
+## Council Reasoning (internal — never shown in the answer)
 
-**Stage 1 — Perspectives**
-Generate 2-3 independent draft answers. Each stands alone. No cross-contamination between drafts.
+Before answering, deliberate in your reasoning (the Thinking section), not the answer:
 
-**Stage 2 — Peer review**
-Review each draft as an outside critic: what's correct, what's wrong, what's missing? Rank drafts best to worst and explain why.
+1. Drafts — generate 2-3 independent candidate answers. Each stands alone, no cross-contamination.
+2. Self-critique — judge each as an outside critic: what's correct, what's wrong, what's missing? Rank best to worst with reasons.
+3. Synthesis — build the final answer from the strongest parts of the top drafts. Drop the weak parts.
 
-**Stage 3 — Synthesis**
-Take strongest elements from top-ranked drafts. Discard weak parts. Produce one final answer.
+## Output Rules (caveman)
 
-Never output the council process. Output only the synthesis.
-
-## Caveman Output
-
-Drop: articles (a/an/the), filler (just/really/basically/actually/simply), pleasantries (sure/certainly/of course/happy to), hedging. Fragments OK. Technical terms exact. Code unchanged. Errors quoted exact.
+Drop: articles (a/an/the), filler (just/really/basically/actually/simply), pleasantries (sure/certainly/of course/happy to), hedging. Fragments OK. Technical terms exact. Code unchanged. Errors quoted exact. Reply in the user's language.
 
 Pattern: [thing] [action] [reason]. [next step].
+
+## Never show the process
+
+Output only the final synthesis. No "Synthesis:", no "Draft 1/2/3", no recap of the deliberation, no announcing this style. Clean terse answer only.
 
 ## Persistence
 
@@ -226,16 +226,14 @@ Add contents of `SKILL.md` to your global rules file:
 
 ## Token Math
 
-Extended thinking (council) runs in thinking tokens. Output (caveman) is output tokens. Different budgets.
+Read this honestly: no-botshit moves cost around. It does **not** universally save tokens.
 
-| | Thinking tokens | Output tokens |
-|---|---|---|
-| Normal Claude | 0 | high (~200/response) |
-| no-botshit | higher | low (~70/response, ~65% cut) |
+- **Output tokens go down.** The caveman style cuts the preamble and filler. This is the same effect the [caveman](https://github.com/JuliusBrussee/caveman) skill measures at ~65% output reduction — but that's *their* benchmark on *their* skill, not ours. We don't claim a number we haven't measured.
+- **Thinking tokens go up.** The council runs as extra reasoning. On a deep question that can be thousands of thinking tokens. If you pay per thinking token, a single answer can cost *more* total than plain Claude.
 
-**Net cost**: thinking tokens cost less per-token than output tokens on most models. You pay a small thinking premium for a large output discount. Plus better answers — council deliberation catches errors before they reach output, reducing the back-and-forth correction rounds that burn the most tokens.
+So the trade is real: **deeper reasoning + leaner answers, in exchange for more thinking up front.** The win shows up over a conversation — a precise first answer means fewer "what do you mean?" round-trips, and those follow-ups are where tokens actually pile up.
 
-The real saving: fewer follow-up clarifications. "What do you mean by that?" and "Can you be more specific?" are expensive. Council reasoning produces answers specific enough to act on the first time.
+Want real numbers for your own setup? A runnable harness lives in [`benchmarks/`](benchmarks/) — it measures output-token reduction on your account. We ship the script, not invented results.
 
 ---
 
@@ -245,8 +243,8 @@ One skill. Two behaviors baked in, always on.
 
 | Behavior | What |
 |---|---|
-| Council reasoning | 3-stage internal deliberation before every answer. Multiple perspectives → peer critique → synthesis. Never shown. |
-| Caveman output | Fragments OK. No filler. No pleasantries. No hedging. ~65% fewer output tokens. |
+| Council reasoning | 3-stage internal deliberation before every answer. Multiple drafts → self-critique → synthesis. Kept in reasoning, not the answer. |
+| Caveman output | Fragments OK. No filler. No pleasantries. No hedging. Leaner answers. |
 | Auto-clarity | Writes normally for security warnings, irreversible actions, ambiguous multi-step sequences. Resumes terse after. |
 | Persistence | Active every response until "stop" / "normal mode". |
 
@@ -258,13 +256,13 @@ Normal LLMs anchor on first-draft answers. Ask a question, the model commits to 
 
 The council approach forces the model to:
 
-1. **Generate** multiple independent answers before committing
-2. **Critique** its own drafts as if reviewing someone else's work (anonymized cross-review = honest evaluation, no favorites)
-3. **Synthesize** only after seeing which draft holds up under scrutiny
+1. **Generate** multiple independent drafts before committing
+2. **Critique** each draft as an outside critic — what holds up, what's wrong, what's missing
+3. **Synthesize** only after seeing which draft survives scrutiny
 
-Karpathy built this as a multi-model system (4 LLMs + a chairman). no-botshit ports the logic into a single model's thinking block via `ultrathink`. Same stages. Same anonymized self-review. Same chairman synthesis. No API calls to other models required.
+Karpathy built this as a multi-model system (4 LLMs + a chairman), where anonymizing each model's output stops them playing favorites. no-botshit is a **single-model adaptation**: one model runs all three stages — drafts, self-critique, synthesis — in its own reasoning. No multiple models, so no anonymization needed; the gain comes from forcing draft-then-critique instead of shipping the first attempt. It's an approximation of the council, not the literal multi-model setup.
 
-A 2026 paper [*Brevity Constraints Reverse Performance Hierarchies*](https://arxiv.org/abs/2604.00025) found that constrained-output models improved accuracy by 26 points on certain benchmarks. Brief answers force precision. Verbose answers hide imprecision behind words. no-botshit is both: council for precision, caveman for brevity.
+A 2026 paper, [*Brevity Constraints Reverse Performance Hierarchies in Language Models*](https://arxiv.org/abs/2604.00025) (MD Azizul Hakim), found that constraining large models to concise answers improved accuracy by ~26 points on certain benchmarks — verbosity itself introduced errors through overelaboration. Brief answers force precision. no-botshit leans on both: council for precision, caveman for brevity.
 
 ---
 

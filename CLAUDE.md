@@ -18,6 +18,10 @@ no-botshit/
 ├── CONTRIBUTING.md            # Contribution guide
 ├── LICENSE                    # MIT
 ├── install.sh                 # Bash installer shim
+├── benchmarks/                # Real output-token harness (no committed results)
+│   ├── run.py
+│   ├── prompts.txt
+│   └── README.md
 └── skills/
     └── no-botshit/
         └── SKILL.md           # Source of truth — edit only here
@@ -29,9 +33,11 @@ no-botshit/
 
 - Before/After examples stay first. That's the pitch.
 - Preserve caveman voice. "Big brain. Small mouth." is intentional.
-- Token math section must stay accurate. Don't invent numbers.
+- Token math section must stay accurate. Don't invent numbers. The ~65% figure belongs to caveman's benchmark and must stay attributed to them — never restate it as ours. Our numbers come only from `benchmarks/run.py`.
+- Be honest that the council ADDS thinking tokens. no-botshit is not a universal token saver.
+- claude.ai needs Extended Thinking toggled on (model picker) for the council to stay out of the answer. `ultrathink`/`effort:` are Claude-Code-only. Keep install instructions in sync with this.
 - Install instructions must be tested before merge.
-- Paper citations must link to real papers.
+- Paper citations must link to real papers and name the author (arXiv 2604.00025 = MD Azizul Hakim).
 
 ---
 

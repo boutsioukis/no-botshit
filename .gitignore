@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.env.local
+benchmarks/results/
+
+# local reference files (not part of the product)
+caveman-README.md
+caveman-skill.md
+counsil-README.md
