@@ -2,11 +2,11 @@
 # no-botshit — installer
 #
 # One-line install:
-#   curl -fsSL https://raw.githubusercontent.com/boutsioukisbrothers/no-botshit/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/boutsioukis/no-botshit/main/install.sh | bash
 
 set -euo pipefail
 
-REPO="boutsioukisbrothers/no-botshit"
+REPO="boutsioukis/no-botshit"
 SKILL_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/no-botshit"
 SKILL_URL="https://raw.githubusercontent.com/$REPO/main/skills/no-botshit/SKILL.md"
 

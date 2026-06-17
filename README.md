@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/boutsioukisbrothers/no-botshit/stargazers"><img src="https://img.shields.io/github/stars/boutsioukisbrothers/no-botshit?style=flat&color=yellow" alt="Stars"></a>
-  <a href="https://github.com/boutsioukisbrothers/no-botshit/commits/main"><img src="https://img.shields.io/github/last-commit/boutsioukisbrothers/no-botshit?style=flat" alt="Last Commit"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/boutsioukisbrothers/no-botshit?style=flat" alt="License"></a>
+  <a href="https://github.com/boutsioukis/no-botshit/stargazers"><img src="https://img.shields.io/github/stars/boutsioukis/no-botshit?style=flat&color=yellow" alt="Stars"></a>
+  <a href="https://github.com/boutsioukis/no-botshit/commits/main"><img src="https://img.shields.io/github/last-commit/boutsioukis/no-botshit?style=flat" alt="Last Commit"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/boutsioukis/no-botshit?style=flat" alt="License"></a>
 </p>
 
 <p align="center">
@@ -167,14 +167,14 @@ The council synthesis comes out terse. No preamble. No recap. Just the answer.
 
 ```bash
 # macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/boutsioukisbrothers/no-botshit/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/boutsioukis/no-botshit/main/install.sh | bash
 ```
 
 Or manual:
 
 ```bash
 mkdir -p ~/.claude/skills/no-botshit
-curl -fsSL https://raw.githubusercontent.com/boutsioukisbrothers/no-botshit/main/skills/no-botshit/SKILL.md \
+curl -fsSL https://raw.githubusercontent.com/boutsioukis/no-botshit/main/skills/no-botshit/SKILL.md \
   -o ~/.claude/skills/no-botshit/SKILL.md
 ```
 
